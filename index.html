@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Password Manager</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{background:#0f172a;color:white;font-family:Arial;padding:15px}
+h1{text-align:center;color:#22c55e}
+input{width:95%;padding:12px;border-radius:8px;border:none;margin:5px 0;font-size:16px}
+button{background:#22c55e;color:white;border:none;padding:12px;border-radius:8px;font-size:16px;width:100%;margin-top:5px}
+.card{background:#1e293b;padding:12px;border-radius:10px;margin-top:10px}
+.small{background:#334155;padding:8px;border-radius:6px;margin-top:5px}
+</style>
+</head>
+<body>
+<h1>🔐 Password Manager</h1>
+<input id="site" placeholder="Website - Eg: Instagram">
+<input id="user" placeholder="Username / Email">
+<input id="pass" placeholder="Password">
+<button onclick="generate()">Generate Strong Password</button>
+<button onclick="save()">Save Password 💾</button>
+<input id="search" placeholder="🔍 Search... Eg: Instagram" onkeyup="show()">
+<div id="list"></div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("pwds") || "[]");
+function generate(){
+let chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$!";
+let p="";
+for(let i=0;i<12;i++) p+=chars[Math.floor(Math.random()*chars.length)];
+document.getElementById("pass").value=p;
+}
+function save(){
+let s=document.getElementById("site").value;
+let u=document.getElementById("user").value;
+let p=document.getElementById("pass").value;
+if(!s||!u||!p){alert("Anni fill chey!");return;}
+data.push({site:s,user:u,pass:p});
+localStorage.setItem("pwds",JSON.stringify(data));
+document.getElementById("site").value="";
+document.getElementById("user").value="";
+document.getElementById("pass").value="";
+show(); alert("Saved!");
+}
+function show(){
+let q=document.getElementById("search").value.toLowerCase();
+let html="";
+data.forEach((d,i)=>{
+if(d.site.toLowerCase().includes(q)){
+html+=`<div class="card"><b>${d.site}</b><br>👤 ${d.user}<br>🔑 <span id="p${i}">••••••••</span> <button class="small" onclick="document.getElementById('p${i}').innerText='${d.pass}'">Show</button> <button class="small" style="background:#ef4444" onclick="del(${i})">Delete</button></div>`;
+}
+});
+document.getElementById("list").innerHTML=html || "<p style='text-align:center;color:#94a3b8'>No passwords yet</p>";
+}
+function del(i){ data.splice(i,1); localStorage.setItem("pwds",JSON.stringify(data)); show(); }
+show();
+</script>
+</body>
+</html>
